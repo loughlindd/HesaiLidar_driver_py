@@ -21,8 +21,6 @@ uint32_t cur_frame_time = 0;
 bool running = true;
 int kMaxTimeInterval = 250000;
 
-LidarDecodedFrame<LidarPointXYZICRT> latest_frame;
-
 // dt_logpcap stays global with the pcap-logging path. The per-frame/replay
 // state (last_frame_time, indices, out_buf_cache, dt_frame, pcap_frames) moved
 // into HesaiDriver so multiple drivers no longer share it.
