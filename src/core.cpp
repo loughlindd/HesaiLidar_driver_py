@@ -83,15 +83,6 @@ uint64_t nowtUTC() {
     return static_cast<uint64_t>(now);
 }
 
-std::uint64_t round_time_to_nearest_10s(double timestamp) {
-    return static_cast<uint64_t>(std::round(timestamp / 10) * 10);
-}
-
-std::uint64_t nowtUTC_rounded10s() {
-    uint64_t now = nowtUTC();
-    return round_time_to_nearest_10s(static_cast<double>(now));
-}
-
 bool createEmptyFile(const std::string& filename) {
     std::ofstream file(filename, std::ios::trunc | std::ios::binary);
     bool success = file.good();
@@ -199,21 +190,14 @@ void rawPacketCallback(const UdpFrame_t& udp_packets, double timestamp, const st
 {
   auto t0 = std::chrono::system_clock::now();
 
-  uint64_t now = nowtUTC_rounded10s();
+  // File <T> holds the frames whose packet timestamp (frame start) is in [T, T+10)
+  uint64_t t_frame_10s = static_cast<uint64_t>(timestamp / 10) * 10;
   bool create_new_pcap_file = false;
   bool create_pcap_file_snapshot = false;
-  if (t_pcap_log_start == 0.0){ 
-    // First time seeing a packet, start logging
-      t_pcap_log_start = now;
-      create_new_pcap_file = true;
-      create_pcap_file_snapshot = true;
-  } else { 
-    // Rotate logs every 10 seconds
-    if (now - t_pcap_log_start >= 10) { 
-      t_pcap_log_start = now;
-      create_new_pcap_file = true;
-      create_pcap_file_snapshot = true;
-    }
+  if (t_frame_10s != t_pcap_log_start) {
+    t_pcap_log_start = t_frame_10s;
+    create_new_pcap_file = true;
+    create_pcap_file_snapshot = true;
   }
   std::string file_name = std::to_string(t_pcap_log_start) + ".JT128.pcap";
 
