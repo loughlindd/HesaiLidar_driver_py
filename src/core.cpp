@@ -156,6 +156,7 @@ void HesaiDriver::lidarCallback(const LidarDecodedFrame<LidarPointXYZICRT>&frame
     StoredFrame stored_frame;
     stored_frame.points.assign(std::begin(frame_buf_), std::end(frame_buf_));
     stored_frame.timestamp = static_cast<double>(frame.frame_end_timestamp);
+    std::lock_guard<std::mutex> lock(pcap_frames_mutex_);
     pcap_frames_.push_back(std::move(stored_frame));
   }
 
@@ -176,6 +177,7 @@ PointCloudFetchResult HesaiDriver::returnLatestCloud(float* out_buf) {
 }
 
 void HesaiDriver::resetPcapFrameBuffer() {
+  std::lock_guard<std::mutex> lock(pcap_frames_mutex_);
   pcap_frames_.clear();
   last_frame_index_sent_ = 0;
 }

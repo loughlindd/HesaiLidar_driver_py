@@ -47,6 +47,7 @@ cdef extern from "HesaiDriver.hpp":
         void close()
         PointCloudFetchResult getLatestFrame(float* out_buf) except +
         PointCloudFetchResult getNextPcapFrame(float* out_buf) except +
+        bint isPcapReadDone() except +
         void updateSnapshotDirectory(string snapshot_dir) except +
 
 MAX_POINTS = 128 * 900  # single return, must match HesaiDriver::kMaxPoints
@@ -127,6 +128,10 @@ cdef class PyHesaiDriver:
         cdef float* ptr = <float*> arr.data
         cdef PointCloudFetchResult result = self.cpp_driver.getNextPcapFrame(ptr)
         return result.success, result.dt_wait, result.dt_proc, result.timestamp
+
+    def isPcapReadDone(self):
+        """True once the pcap is fully read and decoded up to its last packet: no more frame will come"""
+        return self.cpp_driver.isPcapReadDone()
 
     def updateSnapshotDirectory(self, snapshot_dir):
         cdef string snap_dir_cpp = snapshot_dir.encode('utf-8') if snapshot_dir is not None else "".encode("utf-8")

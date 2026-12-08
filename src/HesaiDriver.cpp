@@ -218,6 +218,7 @@ PointCloudFetchResult HesaiDriver::getLatestFrame(float* out_buf) {
 }
 
 PointCloudFetchResult HesaiDriver::getNextPcapFrame(float* out_buf) {
+    std::lock_guard<std::mutex> lock(pcap_frames_mutex_);
     if (last_frame_index_sent_ >= pcap_frames_.size()) {
         return {false, 0.0f, 0.0f, 0.0f};
     }
@@ -228,6 +229,12 @@ PointCloudFetchResult HesaiDriver::getNextPcapFrame(float* out_buf) {
 
     float dt_tot = dt_frame_ + dt_logpcap;
     return {true, 0.0f, dt_tot, frame.timestamp};
+}
+
+bool HesaiDriver::isPcapReadDone() {
+    return hesai_sdk_ && hesai_sdk_->lidar_ptr_
+        && hesai_sdk_->lidar_ptr_->IsPlayEnded()
+        && hesai_sdk_->lidar_ptr_->origin_packets_buffer_.empty();
 }
 
 // Return the LidarStatus object so the wrapper can handle conversion to Python.

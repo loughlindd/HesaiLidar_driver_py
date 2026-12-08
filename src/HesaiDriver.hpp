@@ -75,6 +75,9 @@ public:
     PointCloudFetchResult getLatestFrame(float* out_buf);
     // Pop the next decoded frame from this driver's own pcap-replay buffer.
     PointCloudFetchResult getNextPcapFrame(float* out_buf);
+    // True once the pcap is fully read and every packet handed to the decoder:
+    // getNextPcapFrame() then returns no frame for the end of the file, not for a slow decoder.
+    bool isPcapReadDone();
     bool periodicStatusThread();
     LidarStatus getStatus() const;
     void updateSnapshotDirectory(const std::string& snapshot_dir);
@@ -98,8 +101,9 @@ private:
     float dt_frame_ = 0.0f;
 
     bool pcap_parser_mode_ = false;
-    std::vector<StoredFrame> pcap_frames_;
+    std::vector<StoredFrame> pcap_frames_;  // pushed by the SDK decode thread, read by Python: guarded by pcap_frames_mutex_
     uint32_t last_frame_index_sent_ = 0;
+    std::mutex pcap_frames_mutex_;
 
     // Parameters
     int lidar_type_;
