@@ -192,8 +192,8 @@ void rawPacketCallback(const UdpFrame_t& udp_packets, double timestamp, const st
 {
   auto t0 = std::chrono::system_clock::now();
 
-  // File <T> holds the frames whose packet timestamp (frame start) is in [T, T+10)
-  uint64_t t_frame_10s = static_cast<uint64_t>(timestamp / 10) * 10;
+  // File <T> holds the frames whose first packet was received by the PC in [T, T+10), in UTC. Not <timestamp>, which is the sensor clock
+  uint64_t t_frame_10s = udp_packets.front().recv_timestamp / 10000000 * 10;
   bool create_new_pcap_file = false;
   bool create_pcap_file_snapshot = false;
   if (t_frame_10s != t_pcap_log_start) {
